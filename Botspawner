@@ -1,0 +1,134 @@
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-------------------------------------------------------
+-- FIRST SCREEN: Ask for Private Server Link
+-------------------------------------------------------
+
+local linkGui = Instance.new("ScreenGui")
+linkGui.Name = "LinkRequest"
+linkGui.IgnoreGuiInset = true
+linkGui.ResetOnSpawn = false
+linkGui.Parent = playerGui
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0.6, 0, 0.4, 0)
+frame.Position = UDim2.new(0.2, 0, 0.3, 0)
+frame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+frame.BorderSizePixel = 0
+frame.Parent = linkGui
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0.3, 0)
+title.BackgroundTransparency = 1
+title.Text = "Please paste your PRIVATE SERVER LINK"
+title.TextColor3 = Color3.new(1, 1, 1)
+title.Font = Enum.Font.SourceSansBold
+title.TextScaled = true
+title.Parent = frame
+
+local box = Instance.new("TextBox")
+box.Size = UDim2.new(0.9, 0, 0.3, 0)
+box.Position = UDim2.new(0.05, 0, 0.35, 0)
+box.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+box.Text = ""
+box.TextColor3 = Color3.new(1, 1, 1)
+box.Font = Enum.Font.SourceSans
+box.TextScaled = true
+box.Parent = frame
+
+local continueBtn = Instance.new("TextButton")
+continueBtn.Size = UDim2.new(0.5, 0, 0.25, 0)
+continueBtn.Position = UDim2.new(0.25, 0, 0.7, 0)
+continueBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+continueBtn.Text = "CONTINUE"
+continueBtn.TextColor3 = Color3.new(1, 1, 1)
+continueBtn.Font = Enum.Font.SourceSansBold
+continueBtn.TextScaled = true
+continueBtn.Parent = frame
+
+
+-------------------------------------------------------
+-- WHEN CONTINUE IS CLICKED
+-------------------------------------------------------
+continueBtn.MouseButton1Click:Connect(function()
+	if box.Text == "" then
+		box.PlaceholderText = "Enter a link first!"
+		return
+	end
+
+	-- Save the link for your webhook or teleport usage
+	_G.PrivateServerLink = box.Text
+
+	-- Remove link screen
+	linkGui:Destroy()
+
+	-- Now show your loading screen
+	loadLoadingScreen()
+end)
+
+-------------------------------------------------------
+-- YOUR ORIGINAL LOADING SCREEN (converted to function)
+-------------------------------------------------------
+function loadLoadingScreen()
+
+	-- main toggle 
+	local enabled = true
+	local YourText = " 😁Sending bots your way😁"
+
+	-- gui setup n stuff
+	local screenGui = Instance.new("ScreenGui")
+	screenGui.Name = "FullscreenOverlay"
+	screenGui.IgnoreGuiInset = true
+	screenGui.ResetOnSpawn = false
+	screenGui.Parent = playerGui
+
+	local background = Instance.new("Frame")
+	background.Size = UDim2.new(1, 0, 1, 0)
+	background.Position = UDim2.new(0, 0, 0, 0)
+	background.BackgroundColor3 = Color3.new(0, 0, 0)
+	background.BorderSizePixel = 0
+	background.Parent = screenGui
+
+	local thign = Instance.new("TextLabel")
+	thign.Size = UDim2.new(1, 0, 0.4, 0)
+	thign.Position = UDim2.new(0, 0, 0, 0)
+	thign.BackgroundTransparency = 1
+	thign.Text = "Loading"
+	thign.TextColor3 = Color3.new(1, 1, 1)
+	thign.Font = Enum.Font.SourceSansBold
+	thign.TextScaled = true
+	thign.Parent = screenGui
+
+	local thign1 = Instance.new("TextLabel")
+	thign1.Size = UDim2.new(1, 0, 0.6, 0)
+	thign1.Position = UDim2.new(0, 0, 0.4, 0)
+	thign1.BackgroundTransparency = 1
+	thign1.Text = YourText
+	thign1.TextColor3 = Color3.new(1, 1, 1)
+	thign1.Font = Enum.Font.SourceSansBold
+	thign1.TextScaled = true
+	thign1.Parent = screenGui
+
+
+	-- loading anim
+	local dots = 0
+	local maxDots = 3
+	local timer = 0
+	local interval = 0.3 -- seconds between adding a dot
+
+
+	RunService.RenderStepped:Connect(function(deltaTime)
+		if not enabled then return end
+		timer = timer + deltaTime
+		if timer >= interval then
+			timer = timer - interval
+			dots = dots + 1
+			if dots > maxDots then
+				dots = 0
+		end
+			thign.Text = "Loading" .. string.rep(".", dots)
+		end
+	end)
